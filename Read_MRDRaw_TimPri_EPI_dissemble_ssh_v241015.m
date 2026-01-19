@@ -769,7 +769,7 @@ size(mbref_rpflag)
 
 %% Connect to data
 ps = {};
-ps.bp = '/data/users/cyang/dtd_subspace/';
+ps.bp = '/data/users/cyang/dtd_subspace/0119_ngc';
 ps.ip = fullfile(ps.bp, 'DATA', 'brain', UIDnumber, 'MAT'); % <- actual input data
 ps.op = fullfile(ps.bp, 'processed', 'brain',  UIDnumber); % <- store output here
 ps.zp = fullfile(ps.bp, 'tmp'); % <- store temporary files here
