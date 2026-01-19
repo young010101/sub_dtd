@@ -5,8 +5,10 @@ import os
 import scipy.io as sio
 from types import SimpleNamespace
 import plot_utils
+import utils
 
 show_imgs = plot_utils.show_imgs
+
 
 # %% ==========================================
 ps = SimpleNamespace()
@@ -43,52 +45,14 @@ axes[1].imshow(abs(img[:,:,1]), cmap='gray')
 axes[2].imshow(abs(img[:,:,2]), cmap='gray')
 
 
-def embed_center(acs, mbref):
-    """
-    acs: shape (RO_acs, PE_acs, COIL)  (complex)
-    return: full kspace (RO_full, PE_full, COIL) with ACS centered
-    """
-    RO_acs, PE_acs, C = acs.shape
-    RO_full, PE_full, Nc = mbref.shape
-    assert C == Nc, "Number of coils in acs and mbref must match."
-    out = mbref.copy() 
-
-    ro0 = (RO_full - RO_acs)//2
-    pe0 = (PE_full - PE_acs)//2
-    out[ro0:ro0+RO_acs, pe0:pe0+PE_acs, :] = acs
-    return out
-
-mbref_embed = embed_center(pparef_slc, mbref_slc)
-
+mbref_embed = utils.embed_center(pparef_slc, mbref_slc)
 mbref_slc_bart = mbref_embed[:,:,None, :]
-def pipe(mbref_slc_bart, debug=True):
-    mbref_sens = bart(1, 'ecalib -m1', mbref_slc_bart)
-    if debug:
-        print(mbref_sens.shape)
-        show_imgs(abs(mbref_sens.squeeze().transpose(2,0,1)))
-    #   , ncols=4, titles=[f"Coil {i}" for i in range(mbref_sens.shape[3])])
-
-    rec_ESPIRiT_full_mbref = bart(1, 'pics -S -e -l2 -r0.01', mbref_slc_bart, mbref_sens)
-    if debug:
-        print(rec_ESPIRiT_full_mbref.shape)
-        # show_imgs(abs(rec_ESPIRiT_full_mbref[None,...]))
-        plt.imshow(abs(rec_ESPIRiT_full_mbref), cmap='gray')
-        plt.colorbar()
-
-
-    rec_SMSNLINV_full_mbref = bart(1, "nlinv -S -i 9", mbref_slc_bart)
-    if debug:
-        print(rec_SMSNLINV_full_mbref.shape)
-        # show_imgs(abs(rec_SMSNLINV_full_mbref[None, ...]))
-        plt.imshow(abs(rec_SMSNLINV_full_mbref), cmap='gray')
-        plt.colorbar()
-
 # show_imgs(abs((rec_SMSNLINV_full_mbref - rec_ESPIRiT_full_mbref)[None,...]), titles=["Difference"])
 
 # %%
 num_coils = 10
 meas_cc = bart(1, f"cc -p{num_coils} -A -S", mbref_slc_bart)
-pipe(meas_cc)
+utils.pipe(meas_cc)
 # %%
 cc_sens = bart(1, 'ecalib -m1', meas_cc) 
 show_imgs(abs(cc_sens.squeeze().transpose(2,0,1)), cmap='jet')
