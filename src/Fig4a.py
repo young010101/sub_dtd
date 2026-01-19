@@ -6,6 +6,8 @@ import scipy.io as sio
 from types import SimpleNamespace
 import plot_utils
 import utils
+import numpy as np
+import nibabel as nib
 
 show_imgs = plot_utils.show_imgs
 
@@ -26,11 +28,20 @@ else:
     raise FileNotFoundError(f"Path {data_path} does not exist.")
 
 
-mbref_slc = sio.loadmat(os.path.join(data_path, "k_mbref_ngc_slc.mat"))["mbref_slc"]
+# mbref_slc = sio.loadmat(os.path.join(data_path, "k_mbref_ngc_slc.mat"))["mbref_slc"]
 # with h5py.File(os.path.join(data_path, "mbref_slc.mat"), 'r') as f:
 #     mbref_slc = f['mbref_slc'][:]
-pparef_slc = sio.loadmat(os.path.join(data_path, "k_pparef_ngc_slc.mat"))["pparef_slc"]
-print(mbref_slc.shape)
+# pparef_slc = sio.loadmat(os.path.join(data_path, "k_pparef_ngc_slc.mat"))["pparef_slc"]
+mbref_pparef = sio.loadmat(os.path.join(data_path, "mbref_pparef_ngc.mat"))
+mbref = mbref_pparef["k_mbref_ngc"]
+pparef = mbref_pparef["pparef_reshape"]
+print(mbref.shape)
+print(pparef.shape)
+
+mbref_slc = mbref[...,35]
+pparef_slc = pparef[...,35]
+
+print(mbref_slc.shape)  # Nx, Ny, Nc
 print(pparef_slc.shape)
 
 # mbref_slc_trans = mbref_slc.transpose(1,2,0)
@@ -45,14 +56,66 @@ axes[1].imshow(abs(img[:,:,1]), cmap='gray')
 axes[2].imshow(abs(img[:,:,2]), cmap='gray')
 
 
-mbref_embed = utils.embed_center(pparef_slc, mbref_slc)
-mbref_slc_bart = mbref_embed[:,:,None, :]
+mbref_embed = utils.embed_center(pparef_slc[:,:,None,:], mbref_slc[:,:,None,:])
+mbref_slc_bart = mbref_embed
 # show_imgs(abs((rec_SMSNLINV_full_mbref - rec_ESPIRiT_full_mbref)[None,...]), titles=["Difference"])
 
 # %%
 num_coils = 10
 meas_cc = bart(1, f"cc -p{num_coils} -A -S", mbref_slc_bart)
+
 utils.pipe(meas_cc)
 # %%
 cc_sens = bart(1, 'ecalib -m1', meas_cc) 
 show_imgs(abs(cc_sens.squeeze().transpose(2,0,1)), cmap='jet')
+# %% full kspace recon with cc_sens
+mbref_bart = np.moveaxis(mbref, -2, -1)  # to (Nx, Ny, Nc, 1)
+print(mbref_bart.shape)
+pparef_bart = np.moveaxis(pparef, -2, -1)
+print(pparef_bart.shape)
+
+mbref_embed_full = utils.embed_center(pparef_bart, mbref_bart)
+
+meas_cc_full = bart(1, f"cc -p{num_coils} -A -S", mbref_embed_full)
+mbref_sens = bart(1, 'ecalib -m1', meas_cc_full)
+print(f"meas_cc_full.shape: {meas_cc_full.shape}")
+print(f"mbref_sens.shape: {mbref_sens.shape}")
+# %%
+level_debug = '-d 5'
+rec_ESPIRiT_full_mbref = bart(1, f'pics {level_debug} -S -e -l2 -r0.01', meas_cc_full, mbref_sens)
+print(f"rec_ESPIRiT_full_mbref.shape: {rec_ESPIRiT_full_mbref.shape}")
+plot_utils.help_show_imgs(rec_ESPIRiT_full_mbref[...,30:46])
+plt.imshow(np.abs(rec_ESPIRiT_full_mbref[...,35]), cmap='gray')
+plt.colorbar()
+
+dict_recon = {}
+
+for slc in [30, 35, 40, 45]:
+    mbref_slc_bart = mbref_embed_full[:,:,slc:slc+1, :]
+    print(mbref_slc_bart.shape)
+    meas_cc = bart(1, f"cc -p{num_coils} -A -S", mbref_slc_bart)
+    dict_recon[slc] = utils.pipe(meas_cc)
+
+# %% import dicom
+nii = '/data/users/cyang/DICOM_YANGCHENG/NII'
+dwi_nii = nib.load(os.path.join(nii, '_b0_2mmiso_AP_20260118122029_301.nii.gz'))
+dwi_data = dwi_nii.get_fdata()
+print(dwi_data.shape)
+
+for slc in [30, 35, 40, 45]:
+    fig, axes = plt.subplots(1,2, figsize=(15,6))
+    brain0 = np.abs(dict_recon[slc][0])
+    brain0 = np.rot90(brain0)
+    brain0 = brain0 / np.max(brain0)
+    im0 = axes[0].imshow(brain0, cmap='gray')
+    axes[0].set_title(f"ESPIRiT slice {slc}")
+    axes[0].axis('off')
+    plt.colorbar(im0, ax=axes[0])
+
+    brain1 = np.rot90(dwi_data[:,:,69 - slc], k = 3)
+    brain1 = brain1 / np.max(brain1)
+    im1 = axes[1].imshow(brain1, cmap='gray')
+    axes[1].set_title(f"NII DWI b0 slice {slc}")
+    axes[1].axis('off')
+    plt.colorbar(im1, ax=axes[1])
+    plt.show()

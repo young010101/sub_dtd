@@ -1,6 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+def help_show_imgs(imgs):
+    abs_imgs = np.abs(imgs).transpose(2, 0, 1)
+    show_imgs(abs_imgs)
 
 def show_imgs(imgs, ncols=None, cmap='gray', titles=None, figsize=(10,10)):
     imgs = np.asarray(imgs)
