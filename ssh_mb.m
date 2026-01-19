@@ -68,14 +68,14 @@ pparef_slc = pparef_reshape(:,:,:,num_slc);
 save(fullfile(ps.ip, "mbref_pparef_ngc_slc.mat"), "mbref_slc", "pparef_slc")
 
 % save full
-save(fullfile(ps.ip, "mbref_pparef_ngc.mat"), "k_mbref_ngc", "k_pparef_ngc")
+save(fullfile(ps.ip, "mbref_pparef_ngc.mat"), "k_mbref_ngc", "pparef_reshape")
 
 if ~exist(ps.bart_p, 'dir')
     mkdir(ps.bart_p);
 end
 
 writecfl(fullfile(ps.bart_p, "k_mbref_ngc"), k_mbref_ngc)
-writecfl(fullfile(ps.bart_p, "k_pparef_ngc"), k_pparef_ngc)
+writecfl(fullfile(ps.bart_p, "pparef_reshape"), k_pparef_ngc)
 
 %% rawdata ngc
 for d = 1:1
@@ -138,7 +138,8 @@ end
 %% GRAPPA
 % kspace_sens_pad     = padarray(kspace_sens_tmp_,floor(N_tmp/2)-size(kspace_sens_tmp_)/2); 
 % sens_tmp            = crop(ifft2call(kspace_sens_tmp_),[N_sens(1)/2,N_sens(2),N_sens(3),N_sens(4)]);
-k_pparef_nav = crop(k_pparef_ngc,[pparef_dim(2),pparef_dim(2),pparef_dim(3),pparef_dim(4)]);
+% k_pparef_nav = crop(k_pparef_ngc,[pparef_dim(2),pparef_dim(2),pparef_dim(3),pparef_dim(4)]);
+k_pparef_nav = crop(pparef_reshape,[pparef_dim(2),pparef_dim(2),pparef_dim(3),pparef_dim(4)]);
 % arrShow(sos(ifft2c(k_pparef_nav),3))
 %定义函数grappa_2d所需的相关参数
 kernel_GRAPPA = [5,5];                          % kernel size of Grappa, use odd grappa kernel size
