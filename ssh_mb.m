@@ -67,20 +67,27 @@ pparef_slc = pparef_reshape(:,:,:,num_slc);
 
 save(fullfile(ps.ip, "mbref_pparef_ngc_slc.mat"), "mbref_slc", "pparef_slc")
 
-writecfl("k_mbref_ngc", k_mbref_ngc)
-writecfl("k_pparef_ngc", k_pparef_ngc)
+% save full
+save(fullfile(ps.ip, "mbref_pparef_ngc.mat"), "k_mbref_ngc", "k_pparef_ngc")
+
+if ~exist(ps.bart_p, 'dir')
+    mkdir(ps.bart_p);
+end
+
+writecfl(fullfile(ps.bart_p, "k_mbref_ngc"), k_mbref_ngc)
+writecfl(fullfile(ps.bart_p, "k_pparef_ngc"), k_pparef_ngc)
 
 %% rawdata ngc
-for d = 1:9
+for d = 1:1
  
-    kwdata = double(b1k_data(:,:,:,:,d));   %RO PE CH SLC   
+    kwdata = double(b1k_data(:,:,:,:));   %RO PE CH SLC   
     k_rawdata_ngc = zeros(size(kwdata));
     
     for ii=1:nSLC
         k_rawdata_ngc(:,rawnav_nozeroposition,:,ii) = ngc_3nav(kwdata(:,rawnav_nozeroposition,:,ii), k_rawdata_nav(:,circshift(rawnav_nozeroposition,-1,1),:,ii));%RO PE CH SLC
     end
 
-    % arrShow(sos(ifft2c(k_rawdata_ngc),3))
+    % arrShow(sos(ifft2c(k_rawdata_ngc),3), "mb")
     ssh_data(:,:,:,:,d)=k_rawdata_ngc;
 end
 
