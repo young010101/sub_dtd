@@ -1,8 +1,8 @@
 % %% 在代码运行前的一些准备
-clear;
-close all;
-clc;
-warning off all
+% clear;
+% close all;
+% clc;
+% warning off all
 
 %% load data
 b1k_data=k_rawdata{1};
@@ -50,12 +50,6 @@ end
 % as(sos(ifft2c(k_pparef_ngc),3), 'k_pparef_ngc')
 
 %%
-ps = {};
-ps.bp = '/data/users/cyang/dtd_subspace/';
-ps.ip = fullfile(ps.bp, 'DATA', 'brain', UIDnumber, 'MAT'); % <- actual input data
-ps.op = fullfile(ps.bp, 'processed', 'brain',  UIDnumber); % <- store output here
-ps.zp = fullfile(ps.bp, 'tmp'); % <- store temporary files here
-
 if ~exist(ps.ip, 'dir')
     mkdir(ps.ip);
 end
@@ -63,7 +57,6 @@ end
 num_slc = 35;
 size(k_mbref_ngc)
 mbref_slc = k_mbref_ngc(:,:,:,num_slc);
-save(fullfile(ps.ip, "k_mbref_ngc_slc.mat"), "mbref_slc")
 
 [RO_pparef,~,~,~,~] = size(k_pparef_ngc);
 size(k_pparef_ngc)
@@ -71,7 +64,8 @@ iks_pparef = ifftc(k_pparef_ngc,1);
 pparef_reshape = fftc(iks_pparef(RO_pparef/4+1:3*RO_pparef/4,:,:,:,:),1);
 size(pparef_reshape)
 pparef_slc = pparef_reshape(:,:,:,num_slc);
-save(fullfile(ps.ip, "k_pparef_ngc_slc.mat"), "pparef_slc")
+
+save(fullfile(ps.ip, "mbref_pparef_ngc_slc.mat"), "mbref_slc", "pparef_slc")
 
 %% rawdata ngc
 for d = 1:9

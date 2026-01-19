@@ -768,22 +768,13 @@ size(mbref_rpflag)
 % save("mat_data/epi_dit.mat","k_rawdata","mbref","mbref_nav","rawdata_nav","rawdata_rpflag","rawdata_nav_rpflag","mbref_rpflag","-v7.3")
 
 %% Connect to data
-ps = {};
-ps.bp = '/data/users/cyang/dtd_subspace/0119_ngc';
-ps.ip = fullfile(ps.bp, 'DATA', 'brain', UIDnumber, 'MAT'); % <- actual input data
-ps.op = fullfile(ps.bp, 'processed', 'brain',  UIDnumber); % <- store output here
-ps.zp = fullfile(ps.bp, 'tmp'); % <- store temporary files here
-
-if ~exist(ps.ip, 'dir')
-    mkdir(ps.ip);
-end
 
 num_slc = 35;
 p_13245 = [1,3,2,4,5];
 mbref_permuted = permute(mbref, p_13245);
 size(mbref_permuted)
 mbref_slc = mbref_permuted(:,:,:,num_slc,1);
-save(fullfile(ps.ip, "mbref_slc.mat"), "mbref_slc")
+% save(fullfile(ps.ip, "mbref_slc.mat"), "mbref_slc")
 
 [RO_pparef,~,~,~,~] = size(ppa_ref);
 size(ppa_ref)
@@ -792,7 +783,7 @@ pparef_reshape = fftc(iks_pparef(RO_pparef/4+1:3*RO_pparef/4,:,:,:,:),1);
 pparef_permuted = permute(pparef_reshape,p_13245);
 size(pparef_permuted)
 pparef_slc = pparef_permuted(:,:,:,num_slc,1);
-save(fullfile(ps.ip, "pparef_slc.mat"), "pparef_slc")
+% save(fullfile(ps.ip, "pparef_slc.mat"), "pparef_slc")
 
 %%
 for acqno=1:nacq
