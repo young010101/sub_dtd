@@ -49,7 +49,7 @@ end
 % as(sos(ifft2c(k_pparef),3), 'k_pparef')
 % as(sos(ifft2c(k_pparef_ngc),3), 'k_pparef_ngc')
 
-%%
+%% save slice
 if ~exist(ps.ip, 'dir')
     mkdir(ps.ip);
 end
@@ -66,6 +66,9 @@ size(pparef_reshape)
 pparef_slc = pparef_reshape(:,:,:,num_slc);
 
 save(fullfile(ps.ip, "mbref_pparef_ngc_slc.mat"), "mbref_slc", "pparef_slc")
+
+writecfl("k_mbref_ngc", k_mbref_ngc)
+writecfl("k_pparef_ngc", k_pparef_ngc)
 
 %% rawdata ngc
 for d = 1:9
