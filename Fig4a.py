@@ -1,34 +1,12 @@
 # %%
 from bart import bart
-import cfl
 import matplotlib.pyplot as plt
 import os
 import scipy.io as sio
-import numpy as np
 from types import SimpleNamespace
-# import h5py
+import plot_utils
 
-
-def show_imgs(imgs, ncols=None, cmap='gray', titles=None, figsize=(10,10)):
-    imgs = np.asarray(imgs)
-    N = imgs.shape[0]
-    if ncols is None:
-        ncols = int(np.ceil(np.sqrt(N)))
-    nrows = int(np.ceil(N / ncols))
-
-    fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
-    axes = np.atleast_1d(axes).ravel()
-
-    for i, ax in enumerate(axes):
-        if i < N:
-            ax.imshow(imgs[i], cmap=cmap)
-            if titles:
-                ax.set_title(titles[i])
-        ax.axis('off')
-    plt.tight_layout()
-    plt.show()
-
-
+show_imgs = plot_utils.show_imgs
 
 # %% ==========================================
 ps = SimpleNamespace()
