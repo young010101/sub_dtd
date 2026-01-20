@@ -8,7 +8,7 @@ import plot_utils
 import utils
 import numpy as np
 import nibabel as nib
-import sigpy.mr as mr 
+import sigpy as sp 
 
 show_imgs = plot_utils.show_imgs
 
@@ -136,6 +136,12 @@ pparef_slc = pparef[...,[34, 69], :]
 
 print(f"mbref_slc.shape: {mbref_slc.shape}")  # Nx, Ny, Nc
 print(f"pparef_slc.shape: {pparef_slc.shape}")
+rss_mbref = sp.rss(sp.fft(mbref_slc), axes=-1)
+print(f"rss_mbref.shape: {rss_mbref.shape}")
+fig, axes = plt.subplots(1,2)
+axes[0].imshow(rss_mbref[...,0], cmap='gray')
+axes[1].imshow(rss_mbref[...,1], cmap='gray')
+plt.show()
 
 k_rawdata_ngc = sio.loadmat(os.path.join(data_path, "k_rawdata_ngc.mat"))["k_rawdata_ngc"]
 k_rawdata_ngc = k_rawdata_ngc.transpose(0,1,3,2)  # Nx, Ny, Nz, Nc
@@ -143,6 +149,10 @@ print(f"k_rawdata_ngc.shape: {k_rawdata_ngc.shape}")
 
 k_rawdata_ngc_slc = k_rawdata_ngc[...,34:35, :]
 print(f"k_rawdata_ngc_slc.shape: {k_rawdata_ngc_slc.shape}")
+fig, axes = plt.subplots(1,2)
+axes[0].imshow(np.linalg.norm(sp.fft(k_rawdata_ngc_slc[...,0]), ord=2, axis=-1), cmap='gray')
+axes[1].imshow(sp.rss(sp.fft(k_rawdata_ngc_slc), axes=-1), cmap='gray')
+plt.show()
 
 
 mbref_embed_sms = utils.embed_center(pparef_slc, mbref_slc)
