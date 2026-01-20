@@ -107,7 +107,7 @@ for slc in [30, 35, 40, 45]:
     brain0 = np.abs(dict_recon[slc][0])
     brain0 = np.rot90(brain0)
     brain0 = brain0 / np.max(brain0)
-    im0 = axes[0].imshow(brain0, cmap='gray')
+    im0 = axes[0].imshow(brain0, cmap='gray', vmin=0.05, vmax=0.95)
     axes[0].set_title(f"ESPIRiT slice {slc}")
     axes[0].axis('off')
     plt.colorbar(im0, ax=axes[0])
@@ -118,4 +118,6 @@ for slc in [30, 35, 40, 45]:
     axes[1].set_title(f"NII DWI b0 slice {slc}")
     axes[1].axis('off')
     plt.colorbar(im1, ax=axes[1])
+    plt.savefig(os.path.join('../figs', f'Fig4a_slice{slc}.png'), dpi=300)
     plt.show()
+
