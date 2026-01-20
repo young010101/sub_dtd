@@ -108,8 +108,10 @@ isplot = 0;
 % FileType = '/UID_7582925538894130297_LTE_1.4mmiso_PA.h5';
 
 Filepath = '/data/users/cyang/RAWDATA_YANGCHENG';
-UIDnumber = '3_b0_2mmiso_AP';
-FileType = 'UID_7596516340132457182_b0_2mmiso_AP.h5';
+% UIDnumber = '3_b0_2mmiso_AP';
+UIDnumber = '6_STEs_2mmiso_PA';
+% FileType = 'UID_7596516340132457182_b0_2mmiso_AP.h5';
+FileType = 'UID_7596516340132457727_STEs_2mmiso_PA.h5';
 
 FileName = fullfile(Filepath,UIDnumber,FileType);
 % UIDNo_position = strfind(FileName,'_');
@@ -240,7 +242,8 @@ lMaxSamples_PPA_REF = 0;                                lMaxPELine_PPA_REF = 0; 
 % mbref
                                                                                     lMaxSlcNo_SLICE_REF = 0;    lMaxRefIdx_SLICE_REF = 0;  
 % IMG ks_data(Here,we use a strategy: cell to store different b values)            
-cyan_num_b = 41;
+cyan_num_b = check_b_number(nacq, acq);
+
 lMaxSamples_IMG = 0;        lMaxChaNo = 0;              lMaxPELine_IMG = 0;         lMaxSlcNo = 0;              lMaxAverageNo = zeros(1,cyan_num_b);  
 lMaxContrast = zeros(1,cyan_num_b); lMaxRepeat = zeros(1,cyan_num_b);   lMaxBvalNo = 0;             lMaxBdirNo = zeros(1,cyan_num_b);                                                                                                              
 %mshppa_ref
