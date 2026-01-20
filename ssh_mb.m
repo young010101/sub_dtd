@@ -95,6 +95,7 @@ end
 % ssh_mbref = k_mbref_ngc;
 % ssh_dataflag = rawdata_rpflag;
 % save('ssh_data_ngc','ssh_data','ssh_mbref','ssh_pparef','ssh_dataflag','-v7.3')
+% save(fullfile(ps.ip, "b0.mat"),"k_rawdata_ngc")
 %% 利用slicegrappa from GRAPPA Reconstruction Tools进行层间计算
 % Slice-GRAPPA recon
 disp('Quatitative Slice-GRAPPA recon from GRAPPA Reconstruction Tools');
