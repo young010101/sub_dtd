@@ -381,6 +381,7 @@ mshppa_ref_rpflag = zeros(lMaxPELine_MSHPPA,lMaxRefIdx_MSHPPA,'single');
 
 toc
 %% read data
+tic
 % prepare the necessary parameters for noise and navigator 
 lCurrNoiseScanIndex = 0;
 lCurrNavigatorIndex = 0;
@@ -529,7 +530,7 @@ for acqno=1:nacq
     
 
 end
-
+toc
 %% 利用rpflag，只保留ppa相关矩阵的非零行
 % ppa_ref and ppa_ref_rpflag
 if(numel(ppa_ref))
