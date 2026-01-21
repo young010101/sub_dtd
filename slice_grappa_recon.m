@@ -1,4 +1,15 @@
-function k_ngc = slice_grappa_recon(k_rawdata_ngc, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice)
+function k_ngc = slice_grappa_recon(k_rawdata_ngc, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice, debug_level)
+
+if debug_level >= 1
+    disp('Entering slice_grappa_recon function...');
+    disp(['Input k_rawdata_ngc size: ' mat2str(size(k_rawdata_ngc))]);
+    disp(['Input k_mbref_ngc size: ' mat2str(size(k_mbref_ngc))]);
+    disp(['AccZ: ' num2str(AccZ)]);
+    disp(['PhaseShiftBase: ' num2str(PhaseShiftBase)]);
+    disp(['num_slice: ' num2str(num_slice)]);
+end
+    
+
 % AccZ todo
 rawdata_dim = size(k_rawdata_ngc);
 nSLC = rawdata_dim(4); 

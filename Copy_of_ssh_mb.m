@@ -1,6 +1,6 @@
 %%
 help my_ngc
-debug_level = 1;
+debug_level = 0;
 
 % 我们需要将数据变换到代码支持，将维度顺序变换成输入需要的
 k_mbref = double(permute(mbref(:,:,:,:,1),[1,3,2,4,5]));       %RO PE CH SLC
@@ -22,8 +22,8 @@ num_b = numel(k_rawdata);
 mbref_dim = size(k_mbref);
 pparef_dim = size(k_pparef);
 
-k_mbref_ngc = zeros(size(k_mbref));
-k_pparef_ngc = zeros(size(k_pparef));
+% k_mbref_ngc = zeros(size(k_mbref));
+% k_pparef_ngc = zeros(size(k_pparef));
 
 %找到mshpc_data中不为0的位置
 pparef_nozeroposition = find(pparef_nav_rpflag);
@@ -34,7 +34,7 @@ k_rawdata_ngc = cell(1, num_b);
 k_ngc_all = cell(1, num_b);
 Img_Grappa_all = cell(1, num_b);
 
-for bidx = 1:5
+for bidx = 1:1
     bdata = k_rawdata{bidx};
 
     % 读取数据维度
@@ -51,7 +51,7 @@ for bidx = 1:5
 
     % slice-grappa reconstruction for this b-value
     num_slice_recon = 2;
-    k_ngc_all{bidx} = slice_grappa_recon(k_rawdata_ngc{bidx}, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice_recon);
+    k_ngc_all{bidx} = slice_grappa_recon(k_rawdata_ngc{bidx}, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice_recon, debug_level);
     if debug_level >= 1
         fprintf("bidx %d k_ngc size: %s\n", bidx, mat2str(size(k_ngc_all{bidx})))
     end
@@ -66,6 +66,11 @@ for bidx = 1:5
     Img_Grappa_all{bidx} = simple_grappa(recon_spsg_sep(:,:,:,1), k_pparef_ngc, rawdata_rpflag, Rg, idx_est, debug_level);
 end
 %%
+size(k_ngc_all{1})
+as(sos(ifft2c(bdata(:,:,:,1)),3),'bdata before grappa')
+as(sos(ifft2c(k_rawdata_ngc{bidx}),3),'before slice grappa')
+as(sos(ifft2c(k_mbref_ngc), 3), 'k_mbref_ngc')
+as(sos(ifft2c(k_ngc_all{bidx}),3),'before grappa')
 as(sos(ifft2c(recon_spsg_sep(:,:,:,1)),3),"")
 fprintf("Img_Grappa_all size: %s\n", mat2str(size(Img_Grappa_all)));
 fprintf("Img_Grappa_all{1} size: %s\n", mat2str(size(Img_Grappa_all{1})));
