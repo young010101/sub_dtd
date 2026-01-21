@@ -17,26 +17,10 @@ if debug_level
     disp(size(k_mbref_ngc))
     disp(size(k_pparef_ngc))
 end
-%% load data
-b1k_data=k_rawdata{1};
-% kw_data=b1k_data(:,:,:,:,[2,3,4,5]);
-
-%% 数据整理
-
-
-% 读取数据维度
-rawdata_dim = size(b1k_data(:,:,:,:,1));
+%% load data and iterate over all b-values
+num_b = numel(k_rawdata);
 mbref_dim = size(k_mbref);
 pparef_dim = size(k_pparef);
-
-rawdata_nozeroposition = find(rawdata_rpflag);
-
-
-% 代码运行需要的一些参数，根据输入计算
-AccZ = mbref_dim(4)/rawdata_dim(4);                             % slice reduction factor
-Rg = rawdata_nozeroposition(2)-rawdata_nozeroposition(1);       % in-plane reduction factor
-PhaseShiftBase = pi*2/(AccZ*Rg);                                % CaipiShift  
-nSLC = rawdata_dim(4);                                          % number of rawdata's SLC
 
 k_mbref_ngc = zeros(size(k_mbref));
 k_pparef_ngc = zeros(size(k_pparef));
@@ -44,6 +28,43 @@ k_pparef_ngc = zeros(size(k_pparef));
 %找到mshpc_data中不为0的位置
 pparef_nozeroposition = find(pparef_nav_rpflag);
 rawnav_nozeroposition = find(rawdata_nav_rpflag);
+rawdata_nozeroposition = find(rawdata_rpflag);
+
+k_rawdata_ngc = cell(1, num_b);
+k_ngc_all = cell(1, num_b);
+Img_Grappa_all = cell(1, num_b);
+
+for bidx = 1:num_b
+    bdata = k_rawdata{bidx};
+
+    % 读取数据维度
+    rawdata_dim = size(bdata(:,:,:,:,1));
+
+    % 代码运行需要的一些参数，根据输入计算
+    AccZ = mbref_dim(4)/rawdata_dim(4);                           % slice reduction factor
+    Rg = rawdata_nozeroposition(2)-rawdata_nozeroposition(1);     % in-plane reduction factor
+    PhaseShiftBase = pi*2/(AccZ*Rg);                              % CaipiShift  
+    nSLC = rawdata_dim(4);                                        % number of rawdata's SLC
+
+    %% rawdata ngc
+    k_rawdata_ngc{bidx} = rawdata_ngc(bdata, k_rawdata_nav, rawdata_nav_rpflag, debug_level);
+
+    %% slice-grappa reconstruction for this b-value
+    num_slice_recon = 2;
+    k_ngc_all{bidx} = slice_grappa_recon(k_rawdata_ngc{bidx}, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice_recon);
+    if debug_level >= 1
+        fprintf("bidx %d k_ngc size: %s\n", bidx, mat2str(size(k_ngc_all{bidx})))
+    end
+    if debug_level >= 1
+        [RO, PE, CH, SLC] = size(k_rawdata_ngc{bidx});
+        recon_spsg_sep = zeros(RO,PE,CH,2);
+        recon_spsg_sep(:,:,:,1) = k_ngc_all{bidx}(:,:,:,1) ;
+        recon_spsg_sep(:,:,:,2) = k_ngc_all{bidx}(:,:,:,1+num_slice_recon);
+    end
+
+    idx_est = nSLC - num_slice_recon + 1;
+    Img_Grappa_all{bidx} = simple_grappa(recon_spsg_sep(:,:,:,1), k_pparef_ngc, rawdata_rpflag, Rg, idx_est, debug_level);
+end
 
 %% save slice
 if ~exist(ps.ip, 'dir')
@@ -73,21 +94,4 @@ end
 writecfl(fullfile(ps.bart_p, "k_mbref_ngc"), k_mbref_ngc)
 writecfl(fullfile(ps.bart_p, "pparef_reshape"), k_pparef_ngc)
 
-%% rawdata ngc
-k_rawdata_ngc = rawdata_ngc(b1k_data, k_rawdata_nav, rawdata_nav_rpflag, debug_level);
-
-%% 利用slicegrappa from GRAPPA Reconstruction Tools进行层间计算
-num_slice_recon = 2;
-k_ngc = slice_grappa_recon(k_rawdata_ngc, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice_recon);
-if debug_level >= 1
-    fprintf("k_ngc size: %s\n", mat2str(size(k_ngc)))
-end
-if debug_level >= 1
-    [RO, PE, CH, SLC] = size(k_rawdata_ngc);
-    recon_spsg_sep = zeros(RO,PE,CH,2);
-    recon_spsg_sep(:,:,:,1) = k_ngc(:,:,:,1) ;
-    recon_spsg_sep(:,:,:,2) = k_ngc(:,:,:,1+num_slice_recon);
-end
 %%
-idx_est = nSLC - num_slice_recon + 1;
-[Img_Grappa] = simple_grappa(recon_spsg_sep(:,:,:,1), k_pparef_ngc, rawdata_rpflag, Rg, idx_est, debug_level);
