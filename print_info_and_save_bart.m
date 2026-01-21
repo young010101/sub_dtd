@@ -33,8 +33,8 @@ disp('*****************************************************************');
 
 %%
 bval = readmatrix("/data/users/cyang/DICOM_YANGCHENG/NII/_STEs_2mmiso_PA_20260118122029_601.bval", "FileType","text");
-bval_str = "b" + string(bval(:).');
-bval = squeeze(bval_str);
+% bval_str = "b" + string(bval(:).');
+% bval = squeeze(bval_str);
 size(bval)
 % bval = ["b1000"];
 % bval = ["b0","b1000","b1000","b1000","b1000","b1000","b1000","b1000","b1000"];
@@ -42,10 +42,30 @@ size(bval)
 for ii = 1:size(ks_data,2)
     
     [RO,CH,PE,~,AverageNo,ContrastNo,RepeatNo,DirNo] = size(ks_data{1,ii});
-    % ½«Ç·²É²¿·Ö½ØÈ¥
     iks_data = ifftc(ks_data{1,ii},1);
     %arrShow(iks_data);
     size(ks_data{1,ii})
+
+    % check if there are some useless data - only last dimension has data
+    % check dimensions 1:DirNo-1
+    useless_count = 0;
+    for diridx = 1:DirNo-1
+        temp_data = iks_data(:,:,:,:,:,1,1,1,diridx);
+        if max(abs(temp_data(:)))<1e-6
+            useless_count = useless_count + 1;
+        end
+    end
+    
+    if useless_count == DirNo - 1
+        disp(['Dimensions 1:' num2str(DirNo-1) ' are empty, keeping only last dimension']);
+        iks_data = iks_data(:,:,:,:,1,1,1,DirNo);
+        DirNo = 1;
+    else
+        error(['Expected all dimensions 1:' num2str(DirNo-1) ' to be empty, but found ' num2str(useless_count) ' empty dimensions']);
+    end
+    disp(['Final DirNo is ' num2str(DirNo)]);
+    iks_data = iks_data(:,:,:,:,1,1,1,1:DirNo); % remove Average, Contrast, Repeat
+
     rawdata = fftc(iks_data(RO/4+1:3*RO/4,:,:,:,:),1);% RO always double acqusition
     if strcmp(bval(ii),'b0')
         rawdata = permute(rawdata,[1,3,2,4]);   %ROk PE CH SLC
@@ -106,7 +126,10 @@ size(mbref_rpflag)
 % 3. ppa_ref
 % 4. pparef_peoff
 
-
+tic
 % save(fullfile(ps.mat_p, "epi_dti.mat"),"k_rawdata","mbref","mbref_nav","rawdata_nav","rawdata_rpflag","rawdata_nav_rpflag","mbref_rpflag","-v7.3")
 save(fullfile(ps.mat_p, "epi_dtd.mat"),"k_rawdata","mbref","mbref_nav","rawdata_nav","ppa_ref","ppa_ref_peoff",...
     "ppa_ref_peoff_rpflag","ppa_ref_rpflag","rawdata_rpflag","rawdata_nav_rpflag","mbref_rpflag","-v7.3")
+toc
+
+%%
