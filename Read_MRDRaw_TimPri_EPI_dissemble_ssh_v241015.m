@@ -92,8 +92,8 @@
 % in case that you notice the difference in data between .raw and .h5 
 % ReceiveGain:              acq.head.idx.user(8)
 %% open h5 file and record necessary information
-clear;
-clc;
+% clear;
+% clc;
 tic
 % choose if Regrid_Ramp 1:do 0:undo
 Regrid_Ramp = 1;
@@ -392,8 +392,17 @@ else
     RO_num = MRD_header.encoding.encodedSpace.matrixSize.x;
 end
 
+t0 = tic;
+lastPct = -1;
 
 for acqno=1:nacq
+    % --- your work ---
+    pct = floor(100*acqno/nacq);
+    if pct ~= lastPct && (mod(pct,1)==0)  % 1%
+        fprintf('\rProgress: %3d%% | %d/%d | elapsed %.1fs', pct, acqno, nacq, toc(t0));
+        lastPct = pct;
+    end
+
 %     [ACQMask,flaglist] = ACQFlag(acq.head.flags(acqno));
     iSamples        = acq.head.number_of_samples(acqno);
     iChannels       = acq.head.active_channels(acqno);       % channels
