@@ -74,64 +74,19 @@ writecfl(fullfile(ps.bart_p, "k_mbref_ngc"), k_mbref_ngc)
 writecfl(fullfile(ps.bart_p, "pparef_reshape"), k_pparef_ngc)
 
 %% rawdata ngc
-for d = 1:1
- 
-    kwdata = double(b1k_data(:,:,:,:));   %RO PE CH SLC   
-    k_rawdata_ngc = zeros(size(kwdata));
-    
-    for ii=1:nSLC
-        k_rawdata_ngc(:,rawnav_nozeroposition,:,ii) = ngc_3nav(kwdata(:,rawnav_nozeroposition,:,ii), k_rawdata_nav(:,circshift(rawnav_nozeroposition,-1,1),:,ii));%RO PE CH SLC
-    end
-
-    % arrShow(sos(ifft2c(k_rawdata_ngc),3), "mb")
-    ssh_data(:,:,:,:,d)=k_rawdata_ngc;
-end
-
-% ssh_pparef = k_pparef_ngc;
-% ssh_mbref = k_mbref_ngc;
-% ssh_dataflag = rawdata_rpflag;
-% save('ssh_data_ngc','ssh_data','ssh_mbref','ssh_pparef','ssh_dataflag','-v7.3')
-% save(fullfile(ps.ip, "b0.mat"),"k_rawdata_ngc")
+k_rawdata_ngc = rawdata_ngc(b1k_data, k_rawdata_nav, rawdata_nav_rpflag, debug_level);
 %% 利用slicegrappa from GRAPPA Reconstruction Tools进行层间计算
-% Slice-GRAPPA recon
-disp('Quatitative Slice-GRAPPA recon from GRAPPA Reconstruction Tools');
-kernel_sliceGrappa = [3,3];                    % kernel size of sliceGrappa
-% 定义保存slicegrappa计算后结果的矩阵, 计算后的矩阵维度信息是CH,PE,RO,SLC
-k_rawdata_nav = permute(k_rawdata_ngc,[3,2,1,4]);
-k_mbref_nav = permute(k_mbref_ngc,[3,2,1,4]);
-[RO PE CH SLC] = size(k_rawdata_ngc);
-k_ngc = zeros([RO,PE,CH,20]);
-
-for slice_cal = 31:SLC 
-    % 计算感兴趣的某一层
-    disp(['SG:slice=',num2str(slice_cal)])     %通过输出j,可以了解目前计算的是哪一层
-    
-    k_recon_spsg_sep = spsg(k_rawdata_nav(:,:,:,slice_cal), k_mbref_nav(:,:,:,slice_cal:nSLC:end), kernel_sliceGrappa);   %CH PE RO SLC
-    % 去除位移并展示  
-    % 变换到去除位移伪影函数的维度要求RO PE CH SLC
-    k_recon_spsg_sep = permute(k_recon_spsg_sep,[3 2 1 4]);  %RO PE CH SLC
-    % arrShow(squeeze(sos(ifft2c(k_recon_spsg_sep),3)),'求和方式sos：caipishift前');
-    
-    % CaipiShift
-    recon_spsg_sep = zeros(RO,PE,CH,2); 
-    for n = 1:AccZ
-        slcInd = n;
-        recon_spsg_sep(:,:,:,slcInd) = CaipiShift_K(k_recon_spsg_sep(:,:,:,slcInd),n-1,PhaseShiftBase); %RO PE CH SLC 初始图形右移交错，现在左移还原
-    end 
-    % as(sos(ifft2c(recon_spsg_sep),3),"recon_spsg_sep")
-
-    k_ngc(:,:,:,slice_cal-30) = recon_spsg_sep(:,:,:,1);
-    k_ngc(:,:,:,slice_cal-30+10) = recon_spsg_sep(:,:,:,2);
-
+num_slice_recon = 2;
+k_ngc = slice_grappa_recon(k_rawdata_ngc, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice_recon);
+if debug_level >= 1
+    fprintf("k_ngc size: %s\n", mat2str(size(k_ngc)))
 end
-% Filepath = 'D:\MRI\DATA\20250720\ssh_6\';
-% UIDnumber= num2str(d);
-% FileType = '_ssh_dir.mat';
-% FileName = [Filepath,UIDnumber,FileType];   
-% save(FileName,'k_ngc','-v7.3')
-% clear("k_ngc");
-
-
+if debug_level >= 1
+    [RO, PE, CH, SLC] = size(k_rawdata_ngc);
+    recon_spsg_sep = zeros(RO,PE,CH,2);
+    recon_spsg_sep(:,:,:,1) = k_ngc(:,:,:,1) ;
+    recon_spsg_sep(:,:,:,2) = k_ngc(:,:,:,1+num_slice_recon);
+end
 %% GRAPPA
 % kspace_sens_pad     = padarray(kspace_sens_tmp_,floor(N_tmp/2)-size(kspace_sens_tmp_)/2); 
 % sens_tmp            = crop(ifft2call(kspace_sens_tmp_),[N_sens(1)/2,N_sens(2),N_sens(3),N_sens(4)]);
