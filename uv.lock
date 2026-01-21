@@ -559,6 +559,20 @@ wheels = [
 ]
 
 [[package]]
+name = "ismrmrd"
+version = "1.14.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "h5py" },
+    { name = "numpy" },
+    { name = "xsdata" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/71/74/f5fc2e17d37d39e9df7f46e349aa8f94a03e65e19e218bebefd60a870202/ismrmrd-1.14.2.tar.gz", hash = "sha256:e31b852d987b78785e51026fcc44ea259bd8c484bbba6ebea5a8a77787ba1016", size = 31755, upload-time = "2025-09-15T13:37:54.252Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/74/0b/3ecabb2d29d96a2825fa707c7470391b10d918a417abfa2ec8b2403af7a5/ismrmrd-1.14.2-py3-none-any.whl", hash = "sha256:966b090d53eff7b51db06e2df0577486f0b8bfdffc7e6d812c3604a87300b68e", size = 32387, upload-time = "2025-09-15T13:37:51.804Z" },
+]
+
+[[package]]
 name = "jedi"
 version = "0.19.2"
 source = { registry = "https://pypi.org/simple" }
@@ -1942,6 +1956,7 @@ dependencies = [
     { name = "cupy" },
     { name = "h5py" },
     { name = "ipykernel" },
+    { name = "ismrmrd" },
     { name = "matplotlib" },
     { name = "napari" },
     { name = "nibabel" },
@@ -1956,6 +1971,7 @@ requires-dist = [
     { name = "cupy", specifier = ">=13.6.0" },
     { name = "h5py", specifier = ">=3.15.1" },
     { name = "ipykernel", specifier = ">=7.1.0" },
+    { name = "ismrmrd", specifier = ">=1.14.2" },
     { name = "matplotlib", specifier = ">=3.10.8" },
     { name = "napari", specifier = ">=0.6.5" },
     { name = "nibabel", specifier = ">=5.3.3" },
@@ -2222,4 +2238,16 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/01/3a/07cd60a9d26fe73efead61c7830af975dfdba8537632d410462672e4432b/wrapt-2.0.1-cp314-cp314t-win_amd64.whl", hash = "sha256:61c4956171c7434634401db448371277d07032a81cc21c599c22953374781395", size = 64038, upload-time = "2025-11-07T00:45:00.948Z" },
     { url = "https://files.pythonhosted.org/packages/41/99/8a06b8e17dddbf321325ae4eb12465804120f699cd1b8a355718300c62da/wrapt-2.0.1-cp314-cp314t-win_arm64.whl", hash = "sha256:35cdbd478607036fee40273be8ed54a451f5f23121bd9d4be515158f9498f7ad", size = 60634, upload-time = "2025-11-07T00:45:02.087Z" },
     { url = "https://files.pythonhosted.org/packages/15/d1/b51471c11592ff9c012bd3e2f7334a6ff2f42a7aed2caffcf0bdddc9cb89/wrapt-2.0.1-py3-none-any.whl", hash = "sha256:4d2ce1bf1a48c5277d7969259232b57645aae5686dba1eaeade39442277afbca", size = 44046, upload-time = "2025-11-07T00:45:32.116Z" },
+]
+
+[[package]]
+name = "xsdata"
+version = "26.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/24/9f/c1b0fa54f2b3f43989015668daddd8bd50d3bf3461ba8b79fdeb8000b27d/xsdata-26.1.tar.gz", hash = "sha256:dcae2c0e5f329f1b4e09a2d148c96941c9556616bb5e3418970a63c5eb2cd831", size = 348523, upload-time = "2026-01-19T19:03:54.347Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7b/48/37775c15adba3070f0af934a6617696a608a75f2e01be37a454e298cf32c/xsdata-26.1-py3-none-any.whl", hash = "sha256:aa02adf1b75668e7b685f4de3c4507e4aa31af3f2e2210fd45aa2f0e4a637a99", size = 235422, upload-time = "2026-01-19T19:03:52.684Z" },
 ]
