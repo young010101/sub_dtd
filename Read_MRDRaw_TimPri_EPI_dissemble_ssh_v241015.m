@@ -339,7 +339,7 @@ lMaxBdirNo    = lMaxBdirNo(1:lMaxBvalNo);
 ks_data = cell(1,lMaxBvalNo);
 if is_regridding && Regrid_Ramp
     for j=1:lMaxBvalNo
-        ks_data{j} = zeros(reg_num,lMaxChaNo,lMaxPELine_IMG,lMaxSlcNo,lMaxAverageNo(j),lMaxContrast(j),lMaxRepeat(j),lMaxBdirNo(j),'single');    %add lMaxContrast,lMaxRepeat -240415by haohao
+        ks_data{j} = zeros(reg_num,lMaxChaNo,lMaxPELine_IMG,lMaxSlcNo,lMaxAverageNo(j),lMaxContrast(j),lMaxRepeat(j),1,'single');    %add lMaxContrast,lMaxRepeat -240415by haohao
     end
     ks_data_rpflag = zeros(lMaxPELine_IMG,1,'single');
 
@@ -500,7 +500,7 @@ for acqno=1:nacq
         else
             MatrixData2 = MatrixData;
         end
-        ks_data{lCurrBvalNo}(:,:,lCurrPELine,lCurrSlcNo,lCurrAverageNo,lCurrContrast,lCurrRepeat,lCurrBdirNo) = MatrixData2;
+        ks_data{lCurrBvalNo}(:,:,lCurrPELine,lCurrSlcNo,lCurrAverageNo,lCurrContrast,lCurrRepeat,1) = MatrixData2;
         % ks_data_rpflag
         if      acq.head.flagIsSet('ACQ_IS_REVERSE',acqno)
             ks_data_rpflag(lCurrPELine) = -1;
