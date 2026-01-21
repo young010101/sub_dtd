@@ -34,7 +34,7 @@ k_rawdata_ngc = cell(1, num_b);
 k_ngc_all = cell(1, num_b);
 Img_Grappa_all = cell(1, num_b);
 
-for bidx = 1:num_b
+for bidx = 1:5
     bdata = k_rawdata{bidx};
 
     % 读取数据维度
@@ -46,10 +46,10 @@ for bidx = 1:num_b
     PhaseShiftBase = pi*2/(AccZ*Rg);                              % CaipiShift  
     nSLC = rawdata_dim(4);                                        % number of rawdata's SLC
 
-    %% rawdata ngc
+    % rawdata ngc
     k_rawdata_ngc{bidx} = rawdata_ngc(bdata, k_rawdata_nav, rawdata_nav_rpflag, debug_level);
 
-    %% slice-grappa reconstruction for this b-value
+    % slice-grappa reconstruction for this b-value
     num_slice_recon = 2;
     k_ngc_all{bidx} = slice_grappa_recon(k_rawdata_ngc{bidx}, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice_recon);
     if debug_level >= 1
@@ -65,6 +65,13 @@ for bidx = 1:num_b
     idx_est = nSLC - num_slice_recon + 1;
     Img_Grappa_all{bidx} = simple_grappa(recon_spsg_sep(:,:,:,1), k_pparef_ngc, rawdata_rpflag, Rg, idx_est, debug_level);
 end
+%%
+as(sos(ifft2c(recon_spsg_sep(:,:,:,1)),3),"")
+fprintf("Img_Grappa_all size: %s\n", mat2str(size(Img_Grappa_all)));
+fprintf("Img_Grappa_all{1} size: %s\n", mat2str(size(Img_Grappa_all{1})));
+Img_Grappa_all_1 = Img_Grappa_all{1};
+as(sos(Img_Grappa_all_1, 3), "Img_Grappa_all")
+all(abs(Img_Grappa_all_1(:)) < 1e-6)
 
 %% save slice
 if ~exist(ps.ip, 'dir')
