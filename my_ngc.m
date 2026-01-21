@@ -10,21 +10,20 @@ function [k_mbref_ngc, k_pparef_ngc] = my_ngc(mbref, mbref_nav, rawdata_nav_rpfl
 %   k mbref ngc
 %   k pparef ngc
 
-if debug_level >= 1
-    fprintf("mbref size: %s\n", mat2str(size(mbref)))
-    fprintf("mbref_nav:  %s\n", mat2str(size(mbref_nav)))
-    fprintf("pparef size: %s\n", mat2str(size(pparef)))
-    fprintf("pparef_nav:  %s\n", mat2str(size(pparef_nav)))
-    fprintf("rawdata_nav_rpflag size: %s\n", mat2str(size(rawdata_nav_rpflag)))
-    fprintf("pparef_nav_rpflag size: %s\n", mat2str(size(pparef_nav_rpflag)))
-end
-    
-
 k_mbref = double(permute(mbref(:,:,:,:,1),[1,3,2,4]));       %RO PE CH SLC
 k_pparef = double(permute(pparef(:,:,:,:,2),[1,3,2,4])); % RO PE CH SLC
 
 k_mbref_nav = double(permute(mbref_nav,[1,3,2,4]));
 k_pparef_nav = double(permute(pparef_nav,[1,3,2,4]));
+
+if debug_level >= 1
+    fprintf("k_mbref size: %s\n", mat2str(size(k_mbref)))
+    fprintf("k_mbref_nav:  %s\n", mat2str(size(k_mbref_nav)))
+    fprintf("k_pparef size: %s\n", mat2str(size(k_pparef)))
+    fprintf("k_pparef_nav:  %s\n", mat2str(size(k_pparef_nav)))
+    fprintf("rawdata_nav_rpflag size: %s\n", mat2str(size(rawdata_nav_rpflag)))
+    fprintf("pparef_nav_rpflag size: %s\n", mat2str(size(pparef_nav_rpflag)))
+end
 
 % 找到data中不为0的位置
 pparef_nozeroposition = find(pparef_nav_rpflag);
