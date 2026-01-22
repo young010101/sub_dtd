@@ -63,16 +63,17 @@ for bidx = 1:num_b
     k_ngc_all{bidx} = slice_grappa_recon(k_rawdata_ngc{bidx}, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice_recon, debug_level);
     
     [RO, PE, CH, SLC] = size(k_rawdata_ngc{bidx});
-    recon_spsg_sep = zeros(RO,PE,CH,2);
-    recon_spsg_sep(:,:,:,1) = k_ngc_all{bidx}(:,:,:,1) ;
-    recon_spsg_sep(:,:,:,2) = k_ngc_all{bidx}(:,:,:,1+num_slice_recon);
+    % recon_spsg_sep = zeros(RO,PE,CH,2);
+    % recon_spsg_sep(:,:,:,1) = k_ngc_all{bidx}(:,:,:,1) ;
+    % recon_spsg_sep(:,:,:,2) = k_ngc_all{bidx}(:,:,:,1+num_slice_recon);
     
     if debug_level >= 1
         fprintf("bidx %d k_ngc size: %s\n", bidx, mat2str(size(k_ngc_all{bidx})))
     end
 
     idx_est = nSLC - num_slice_recon + 1;
-    Img_Grappa_all{bidx} = simple_grappa(recon_spsg_sep(:,:,:,1), k_pparef_ngc, rawdata_rpflag, Rg, idx_est, debug_level);
+
+    Img_Grappa_all{bidx} = simple_grappa(k_ngc_all{bidx}(:,:,:,1), k_pparef_ngc, rawdata_rpflag, Rg, idx_est, debug_level);
 end
 %%
 % size(k_ngc_all{1})
@@ -89,7 +90,11 @@ as(sos(Img_Grappa_all{1}, 3), "Img_Grappa_all 1")
 as(sos(Img_Grappa_all{2}, 3), "Img_Grappa_all 2")
 as(sos(Img_Grappa_all{3}, 3), "Img_Grappa_all 3")
 % all(abs(Img_Grappa_all_1(:)) < 1e-6)
-save(fullfile(ps.mat_p, "ngc_slice_grappa_data.mat"), "k_ngc_all", "Img_Grappa_all", "k_pparef_ngc")
+iks_pparef = ifftc(k_pparef_ngc,1);
+[RO_pparef, PE, CH, SLC] = size(k_pparef_ngc);
+k_pparef_ngc_reshape = fftc(iks_pparef(RO_pparef/4+1:3*RO_pparef/4,:,:,:,:),1);
+save(fullfile(ps.mat_p, "ngc_slice_grappa_data.mat"), "Img_Grappa_all", "k_pparef_ngc_reshape")
+save(fullfile(ps.mat_p, "k_ngc_all.mat"), "k_ngc_all", "-v7.3")
 % s = cellfun(@(x) sum(sos(x, 3), 'all'), Img_Grappa_all);
 % Get size of first sos-combined image
 tmp_first = sos(Img_Grappa_all{1});
@@ -98,15 +103,21 @@ s = zeros(num_b, 1);
 concat_m = zeros(dim_concat);
 for bidx = 1:num_b
     tmp = sos(Img_Grappa_all{bidx});
-    s(bidx) = tmp(50,50) / max(tmp(:));
+    s(bidx) = tmp(50,50);
     concat_m(:,:,bidx) = tmp;
 end
 as(concat_m);
 plot(abs(s), '-o');
 xlabel('idx'); ylabel('sum(C{idx}(:))'); grid on;
 
-prefix = '/data/users/cyang/DICOM_YANGCHENG/NII';
-refInfoPath = fullfile(prefix, '_STEs_2mmiso_PA_20260118122029_601.nii.gz');
+txt = fileread('../HIFIVIM/config.json');
+cfg = jsondecode(txt);
+
+base = string(cfg.paths.base);
+
+prefix = cfg.dicom.dicom_nii;
+name_STEs = cfg.dicom.STEs;
+refInfoPath = fullfile(prefix, [name_STEs,'.nii.gz']);
 refInfo = niftiinfo(refInfoPath);  
 [n_x, n_y, n_b] = size(concat_m);
 concat_m_reshape = reshape(concat_m, n_x, n_y, 1, n_b);
@@ -117,6 +128,12 @@ if ~exist(ps.nii_p, 'dir')
 end
 niftiwrite(single(concat_m_reshape), fullfile(ps.nii_p, 'out.nii'), refInfo, ...
     'Compressed', false);    
+
+bval = readmatrix(fullfile(cfg.paths.raw_stes, "bval.bval"), "FileType","text");
+bval = bval(:,1);
+
+plot(bval, abs(s), 'o')
+as(concat_m_reshape)
 %% save slice
 if ~exist(ps.ip, 'dir')
     mkdir(ps.ip);
@@ -146,3 +163,6 @@ writecfl(fullfile(ps.bart_p, "k_mbref_ngc"), k_mbref_ngc)
 writecfl(fullfile(ps.bart_p, "pparef_reshape"), k_pparef_ngc)
 
 %%
+phan_dtd_recon_2basis = readcfl(fullfile(ps.op, "phan_dtd_recon_2basis"));
+size(phan_dtd_recon_2basis)
+as(phan_dtd_recon_2basis)
