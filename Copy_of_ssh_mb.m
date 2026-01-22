@@ -34,7 +34,16 @@ k_rawdata_ngc = cell(1, num_b);
 k_ngc_all = cell(1, num_b);
 Img_Grappa_all = cell(1, num_b);
 
-for bidx = 1:1
+t0 = tic;
+lastPct = -1;
+for bidx = 1:num_b
+    % --- your work ---
+    pct = floor(100*bidx/num_b);
+    if pct ~= lastPct && (mod(pct,1)==0)  % 1%
+        fprintf('\rProgress: %3d%% | %d/%d | elapsed %.1fs', pct, bidx, num_b, toc(t0));
+        lastPct = pct;
+    end
+
     bdata = k_rawdata{bidx};
 
     % 读取数据维度
@@ -52,32 +61,62 @@ for bidx = 1:1
     % slice-grappa reconstruction for this b-value
     num_slice_recon = 2;
     k_ngc_all{bidx} = slice_grappa_recon(k_rawdata_ngc{bidx}, k_mbref_ngc, AccZ, PhaseShiftBase, num_slice_recon, debug_level);
+    
+    [RO, PE, CH, SLC] = size(k_rawdata_ngc{bidx});
+    recon_spsg_sep = zeros(RO,PE,CH,2);
+    recon_spsg_sep(:,:,:,1) = k_ngc_all{bidx}(:,:,:,1) ;
+    recon_spsg_sep(:,:,:,2) = k_ngc_all{bidx}(:,:,:,1+num_slice_recon);
+    
     if debug_level >= 1
         fprintf("bidx %d k_ngc size: %s\n", bidx, mat2str(size(k_ngc_all{bidx})))
-    end
-    if debug_level >= 1
-        [RO, PE, CH, SLC] = size(k_rawdata_ngc{bidx});
-        recon_spsg_sep = zeros(RO,PE,CH,2);
-        recon_spsg_sep(:,:,:,1) = k_ngc_all{bidx}(:,:,:,1) ;
-        recon_spsg_sep(:,:,:,2) = k_ngc_all{bidx}(:,:,:,1+num_slice_recon);
     end
 
     idx_est = nSLC - num_slice_recon + 1;
     Img_Grappa_all{bidx} = simple_grappa(recon_spsg_sep(:,:,:,1), k_pparef_ngc, rawdata_rpflag, Rg, idx_est, debug_level);
 end
 %%
-size(k_ngc_all{1})
-as(sos(ifft2c(bdata(:,:,:,1)),3),'bdata before grappa')
-as(sos(ifft2c(k_rawdata_ngc{bidx}),3),'before slice grappa')
-as(sos(ifft2c(k_mbref_ngc), 3), 'k_mbref_ngc')
-as(sos(ifft2c(k_ngc_all{bidx}),3),'before grappa')
-as(sos(ifft2c(recon_spsg_sep(:,:,:,1)),3),"")
-fprintf("Img_Grappa_all size: %s\n", mat2str(size(Img_Grappa_all)));
-fprintf("Img_Grappa_all{1} size: %s\n", mat2str(size(Img_Grappa_all{1})));
-Img_Grappa_all_1 = Img_Grappa_all{1};
-as(sos(Img_Grappa_all_1, 3), "Img_Grappa_all")
-all(abs(Img_Grappa_all_1(:)) < 1e-6)
+% size(k_ngc_all{1})
+% as(sos(ifft2c(bdata(:,:,:,1)),3),'bdata before grappa')
+% as(sos(ifft2c(k_rawdata_ngc{bidx}),3),'before slice grappa')
+% as(sos(ifft2c(k_mbref_ngc), 3), 'k_mbref_ngc')
+% as(sos(ifft2c(k_ngc_all{bidx}),3),'before grappa')
+% as(sos(ifft2c(recon_spsg_sep(:,:,:,1)),3),"")
+% fprintf("Img_Grappa_all size: %s\n", mat2str(size(Img_Grappa_all)));
+% fprintf("Img_Grappa_all{1} size: %s\n", mat2str(size(Img_Grappa_all{1})));
+% Img_Grappa_all_1 = Img_Grappa_all{1};
+% as(sos(Img_Grappa_all_1, 3), "Img_Grappa_all")
+as(sos(Img_Grappa_all{1}, 3), "Img_Grappa_all 1")
+as(sos(Img_Grappa_all{2}, 3), "Img_Grappa_all 2")
+as(sos(Img_Grappa_all{3}, 3), "Img_Grappa_all 3")
+% all(abs(Img_Grappa_all_1(:)) < 1e-6)
+save(fullfile(ps.mat_p, "ngc_slice_grappa_data.mat"), "k_ngc_all", "Img_Grappa_all", "k_pparef_ngc")
+% s = cellfun(@(x) sum(sos(x, 3), 'all'), Img_Grappa_all);
+% Get size of first sos-combined image
+tmp_first = sos(Img_Grappa_all{1});
+dim_concat = [size(tmp_first), num_b];
+s = zeros(num_b, 1);
+concat_m = zeros(dim_concat);
+for bidx = 1:num_b
+    tmp = sos(Img_Grappa_all{bidx});
+    s(bidx) = tmp(50,50) / max(tmp(:));
+    concat_m(:,:,bidx) = tmp;
+end
+as(concat_m);
+plot(abs(s), '-o');
+xlabel('idx'); ylabel('sum(C{idx}(:))'); grid on;
 
+prefix = '/data/users/cyang/DICOM_YANGCHENG/NII';
+refInfoPath = fullfile(prefix, '_STEs_2mmiso_PA_20260118122029_601.nii.gz');
+refInfo = niftiinfo(refInfoPath);  
+[n_x, n_y, n_b] = size(concat_m);
+concat_m_reshape = reshape(concat_m, n_x, n_y, 1, n_b);
+refInfo.ImageSize = size(concat_m_reshape);
+refInfo.Datatype = 'single';
+if ~exist(ps.nii_p, 'dir')
+    mkdir(ps.nii_p);
+end
+niftiwrite(single(concat_m_reshape), fullfile(ps.nii_p, 'out.nii'), refInfo, ...
+    'Compressed', false);    
 %% save slice
 if ~exist(ps.ip, 'dir')
     mkdir(ps.ip);
