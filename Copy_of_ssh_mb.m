@@ -76,7 +76,55 @@ for bidx = 1:num_b
     Img_Grappa_all{bidx} = simple_grappa(k_ngc_all{bidx}(:,:,:,1), k_pparef_ngc, rawdata_rpflag, Rg, idx_est, debug_level);
 end
 %%
-% size(k_ngc_all{1})
+k_ngc_all_1 = k_ngc_all{1}(:,:,:,1);
+size(k_ngc_all_1)
+k_ngc_all_1_permute = permute(k_ngc_all_1, [1 2 4 3]);
+% as(k_ngc_all_1_permute)
+% k_cc = bart('cc -p16 -A -S', k_ngc_all_1_permute);
+k_cc = k_ngc_all_1_permute;
+% as(ifft2c(k_cc))
+% as(sos(ifft2c(k_cc)))
+% as(abs(k_cc))
+mbref_cc = k_cc;
+
+
+iks_pparef = ifftc(k_pparef_ngc,1);
+[RO_pparef, PE, CH, SLC] = size(k_pparef_ngc);
+k_pparef_ngc_reshape = fftc(iks_pparef(RO_pparef/4+1:3*RO_pparef/4,:,:,:,:),1);
+size(k_pparef_ngc_reshape)
+k_pparef_permuted = permute(k_pparef_ngc_reshape, [1 2 4 3]);
+k_pparef_34 = k_pparef_permuted(:,:,idx_est, :);
+% k_pparef_cc = bart('cc -p16 -A -S', k_pparef_34);
+k_pparef_cc = k_pparef_34;
+% as(sos(ifft2c(k_pparef_cc),4))
+acs = k_pparef_cc;
+
+[RO_acs,  PE_acs,  S,  C ] = size(acs);
+[RO_full, PE_full, S2, Nc] = size(mbref_cc);
+
+assert(S == S2, 'S dimension must match between acs and mbref.');
+assert(C == Nc, 'Number of coils in acs and mbref must match.');
+
+out = mbref_cc;   % copy
+
+ro0 = floor((RO_full - RO_acs)/2) + 1;   % MATLAB 1-based
+pe0 = floor((PE_full - PE_acs)/2) + 1;
+
+out(ro0:ro0+RO_acs-1, pe0:pe0+PE_acs-1, :, :) = acs;
+
+
+sens = bart('ecalib -m1', out);
+% as(sens)
+
+tmp =bart('pics -S -l2 -r0.001 -i 10', k_cc, sens);
+as(tmp);
+%%
+odd_lin = k_ngc_all{1}(:,51,1,1,1);
+even_lin = k_ngc_all{1}(:,52,1,1,1);
+size(odd_lin)
+all(odd_lin(:)<1e-6)
+all(even_lin(:)<1e-6)
+size(k_ngc_all{1})
 % as(sos(ifft2c(bdata(:,:,:,1)),3),'bdata before grappa')
 % as(sos(ifft2c(k_rawdata_ngc{bidx}),3),'before slice grappa')
 % as(sos(ifft2c(k_mbref_ngc), 3), 'k_mbref_ngc')
@@ -163,6 +211,6 @@ writecfl(fullfile(ps.bart_p, "k_mbref_ngc"), k_mbref_ngc)
 writecfl(fullfile(ps.bart_p, "pparef_reshape"), k_pparef_ngc)
 
 %%
-phan_dtd_recon_2basis = readcfl(fullfile(ps.op, "phan_dtd_recon_2basis"));
+phan_dtd_recon_2basis = readcfl(fullfile(ps.bart_p, "phan_dtd_recon_2basis"));
 size(phan_dtd_recon_2basis)
 as(phan_dtd_recon_2basis)
