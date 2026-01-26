@@ -158,9 +158,6 @@ as(concat_m);
 plot(abs(s), '-o');
 xlabel('idx'); ylabel('sum(C{idx}(:))'); grid on;
 
-txt = fileread('../HIFIVIM/config.json');
-cfg = jsondecode(txt);
-
 base = string(cfg.paths.base);
 
 prefix = cfg.dicom.dicom_nii;
@@ -214,3 +211,19 @@ writecfl(fullfile(ps.bart_p, "pparef_reshape"), k_pparef_ngc)
 phan_dtd_recon_2basis = readcfl(fullfile(ps.bart_p, "phan_dtd_recon_2basis"));
 size(phan_dtd_recon_2basis)
 as(phan_dtd_recon_2basis)
+
+%%
+lte_ps = fullfile(cfg.dicom.dicom_nii, [cfg.dicom.LTE, cfg.dicom.nii_gz]);
+lte_bval_ps = fullfile(cfg.dicom.dicom_nii, [cfg.dicom.LTE, '.bval']);
+lte_bval = readmatrix(lte_bval_ps, "FileType","text");
+lte_bvec_ps = fullfile(cfg.dicom.dicom_nii, [cfg.dicom.LTE, '.bvec']);
+lte_bvec = readmatrix(lte_bvec_ps, "FileType","text");
+lte_read = niftiread(lte_ps);
+size(lte_read)
+lte_info = niftiinfo(lte_ps);
+lte_slc_34 = lte_read(:,:,34,:);
+lte_info.ImageSize = size(lte_slc_34);
+lte_fn = "lte_slc_34";
+niftiwrite(lte_slc_34, fullfile(ps.nii_p, lte_fn + '.nii.gz'), lte_info);
+writematrix(lte_bvec, fullfile(ps.nii_p, lte_fn + ".bvec"), 'FileType','text')
+writematrix(lte_bval, fullfile(ps.nii_p, lte_fn + ".bval"), 'FileType','text')
