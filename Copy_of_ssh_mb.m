@@ -213,6 +213,63 @@ size(phan_dtd_recon_2basis)
 as(phan_dtd_recon_2basis)
 
 %%
-lte_slc_34 = get_slice(cfg.dicom.dicom_nii, '/tmp/tmp_ste', cfg.dicom.LTE,34,1);
-ste_slc_34 = get_slice(cfg.dicom.dicom_nii, '/tmp/tmp_ste', cfg.dicom.STEs,34,1);
+ps_in = cfg.dicom.dicom_nii;
+ps_out = ps.nii_p;
+[lte_slc_34, fn_lte_slc_34] = get_slice(ps_in, ps_out, cfg.dicom.LTE,34,1);
+[stes_slc_34, fn_stes_slc_34] = get_slice(ps_in, ps_out, cfg.dicom.STEs,34,1);
 max(abs(slice34(:) - lte_slc_34(:)))
+%%
+as(lte_slc_34)
+as(stes_slc_34)
+%% get info
+full_fn_lte_slc_34 = fullfile(ps.nii_p, fn_lte_slc_34);
+info_lte = niftiinfo(full_fn_lte_slc_34);
+read_lte = niftiread(full_fn_lte_slc_34);
+
+lte_full_file = fullfile(ps_in, [cfg.dicom.LTE, cfg.dicom.nii_gz]);
+read_lte_full = niftiread(lte_full_file);
+as(read_lte_full);
+read_lte_full_slc34 = read_lte_full(:,:,34,1);
+max(read_lte_full_slc34(:))
+
+full_fn_stes_sub_2basis_slc_34 = fullfile(ps.nii_p, 'in_vivo_dtd_recon_2basis_real.nii.gz');
+info_sub = niftiinfo(full_fn_stes_sub_2basis_slc_34);
+read_stes = niftiread(full_fn_stes_sub_2basis_slc_34);
+read_stes_rot180 = rot90(read_stes, 2);
+as(read_stes_rot180)
+size(read_stes_rot180)
+read_stes_rot180_first_b = read_stes_rot180(:,:,:,1);
+max(read_stes_rot180_first_b(:))
+
+path_input = ps.nii_p;
+path_output = ps.nii_p;
+fn_pref = 'in_vivo_dtd_recon_2basis_real';
+lte_bval_ps = fullfile(path_input, [fn_pref, '.bval']);
+lte_bval = readmatrix(lte_bval_ps, "FileType","text");
+lte_bvec_ps = fullfile(path_input, [fn_pref, '.bvec']);
+lte_bvec = readmatrix(lte_bvec_ps, "FileType","text");
+fn_slc = [fn_pref, '_rot180_norm'];
+writematrix(lte_bvec, fullfile(path_output, [fn_slc '.bvec']), 'FileType','text')
+writematrix(lte_bval, fullfile(path_output, [fn_slc '.bval']), 'FileType','text')
+% niftiwrite(read_stes_rot180, fullfile(path_input, [fn_slc, '.nii.gz']), info_sub)
+% todo: fix magic number
+niftiwrite(read_stes_rot180 * 1759 / max(read_stes_rot180(:)), fullfile(path_input, [fn_slc, '.nii.gz']), info_sub)
+
+stes_tran_full_file = fullfile(ps_in, [cfg.dicom.STEs, cfg.dicom.nii_gz]);
+read_stes_tran_full = niftiread(stes_tran_full_file);
+as(read_stes_tran_full);
+read_stes_tran_full_slc34 = read_stes_tran_full(:,:,34,1);
+max(read_stes_tran_full_slc34(:))
+
+%%
+[lte_slc_37, fn_lte_slc_37] = get_slice(ps_in, ps_out, cfg.dicom.LTE,37,1);
+[stes_slc_37, fn_stes_slc_37] = get_slice(ps_in, ps_out, cfg.dicom.STEs,37,1);
+[ste_slc_37, fn_ste_slc_37] = get_slice(ps_in, ps_out, cfg.dicom.STE,37,1);
+
+%%
+histogram(stes_slc_37(:))
+histogram(lte_slc_37(:))
+histogram(read_stes_rot180(:))
+
+%%
+p_fn = elastix_p_write(elastix_p_affine(200), fullfile('/tmp/elastix/', 'p.txt'));
