@@ -50,9 +50,30 @@ keep = any(abs(B - b_keep) <= tol, 2);
 disp([keep s.xps.b/1e9]);
 
 op = ps.op;
-s_sel = mdm_s_subsample(s, s.xps.b < 1.1e9, op, opt);
+s_sel = mdm_s_subsample(s, keep, op, opt);
 
 tic;
 dtd_gamma_pipe(s_sel, ps.op, opt);
 % dtd_codivide_pipe(s, ps.op, opt);
 toc;
+
+%% todo: more or less b=2 to compare
+% tol = 1;
+% keep = abs(s.xps.b - 2e9) < tol;
+% s_2e9 = mdm_s_subsample(s, )
+
+%%
+% motion correction of reference
+p = elastix_p_affine(200);
+rm = intersect(fieldnames(p), {'FixedImageDimension','MovingImageDimension'});
+if ~isempty(rm)
+    p = rmfield(p, rm);
+end
+p_fn = elastix_p_write(p, fullfile(op, 'p.txt'));
+
+s_lte = f([fn_lte_slc_37,'.nii.gz'], b_delta_lte);
+s_lowb = mdm_s_subsample(s_lte, s_lte.xps.b < 1.1e9, op, opt);
+s_mec  = mdm_mec_b0(s_lowb, p_fn, op, opt);
+
+% extrapolation-based motion correction
+s_mc = mdm_mec_eb(s, s_mec, p_fn, op, opt);
